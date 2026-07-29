@@ -1,0 +1,17 @@
+{
+  "name": "gadget-ledger",
+  "version": "1.0.0",
+  "description": "Inventaris gadget dengan cashflow (harga beli, perbaikan, harga jual, untung bersih) - backend Node.js/Express + MySQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node check-setup.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0",
+    "dotenv": "^16.4.5",
+    "multer": "^1.4.5-lts.1"
+  }
+}

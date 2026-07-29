@@ -1,0 +1,25 @@
+# ============ Dependencies ============
+backend/node_modules/
+
+# ============ Environment / kredensial database ============
+# JANGAN pernah commit file .env asli (isinya password database)
+backend/.env
+
+# ============ Foto unit yang diupload user ============
+# Folder tetap ada di repo (lewat .gitkeep), tapi isinya (foto asli) tidak perlu ikut
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ============ File sistem operasi ============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ Editor / IDE ============
+.vscode/
+.idea/
+*.swp
+
+# ============ Log ============
+*.log
+npm-debug.log*

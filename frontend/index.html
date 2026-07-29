@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iNext Indonesia — Gadget Inventory</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // set tema sebelum halaman dirender supaya tidak ada kedipan warna
+  (function () {
+    var saved = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+  })();
+</script>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-logo">i</div>
+      <div class="brand-text">
+        <h1>iNext Indonesia</h1>
+        <span class="sub">Gadget Inventory</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="inventaris">Inventaris</button>
+        <button class="tab-btn" data-tab="cashflow">Cashflow</button>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" title="Ganti mode gelap/terang" aria-label="Ganti mode gelap/terang">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </div>
+  <div class="ledger-strip" id="ledger-strip"></div>
+</header>
+
+<main>
+
+  <!-- ===== TAB: INVENTARIS ===== -->
+  <section class="tab-panel" id="panel-inventaris">
+    <div class="section-head">
+      <h2>Daftar Gadget <span class="count-pill" id="count-pill"></span></h2>
+      <div class="toolbar">
+        <input type="text" class="search-input" id="search-input" placeholder="Cari nama, brand, kategori...">
+        <select class="filter-select" id="filter-status">
+          <option value="semua">Semua status</option>
+          <option value="ready">Ready</option>
+          <option value="perbaikan">Sedang Diperbaikan</option>
+          <option value="terjual">Terjual</option>
+          <option value="ditahan">Ditahan</option>
+        </select>
+        <button class="btn btn-primary" id="btn-add-gadget">+ Tambah Gadget</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- ===== TAB: CASHFLOW ===== -->
+  <section class="tab-panel hidden" id="panel-cashflow">
+    <div class="section-head">
+      <h2>Ringkasan Cashflow</h2>
+    </div>
+    <div class="cashflow-summary" id="cashflow-summary"></div>
+
+    <div class="section-head">
+      <h2>Riwayat Transaksi</h2>
+    </div>
+    <table class="ledger-table">
+      <thead>
+        <tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th style="text-align:right;">Nominal</th></tr>
+      </thead>
+      <tbody id="ledger-table-body"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<!-- ===== MODAL: TAMBAH / EDIT GADGET ===== -->
+<div class="modal-overlay hidden" id="gadget-modal">
+  <div class="modal">
+    <h2 id="modal-title">Tambah Gadget</h2>
+    <form id="gadget-form">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Foto Unit</label>
+          <div class="photo-upload-box">
+            <img id="photo-preview" class="photo-preview hidden" alt="Preview foto">
+            <div id="photo-placeholder" class="photo-placeholder-box">Belum ada foto</div>
+            <div class="photo-upload-actions">
+              <input type="file" id="f-photo" accept=".jpg,.jpeg,.png,.webp" class="hidden">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-choose-photo">Pilih Foto</button>
+              <button type="button" class="btn btn-danger btn-sm hidden" id="btn-remove-photo">Hapus Foto</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-field full">
+          <label>Nama Gadget</label>
+          <input type="text" id="f-name" required placeholder="cth. iPhone 12 128GB">
+        </div>
+        <div class="form-field">
+          <label>Kategori</label>
+          <input type="text" id="f-category" placeholder="cth. Smartphone">
+        </div>
+        <div class="form-field">
+          <label>Brand</label>
+          <input type="text" id="f-brand" placeholder="cth. Apple">
+        </div>
+        <div class="form-field">
+          <label>Kondisi</label>
+          <select id="f-condition">
+            <option value="baru">Baru</option>
+            <option value="bekas" selected>Bekas</option>
+            <option value="minus">Minus</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select id="f-status">
+            <option value="ready">Ready</option>
+            <option value="perbaikan">Sedang Diperbaikan</option>
+            <option value="terjual">Terjual</option>
+            <option value="ditahan">Ditahan</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Harga Beli (Rp)</label>
+          <input type="number" id="f-purchase-price" required min="0" step="1000">
+        </div>
+        <div class="form-field">
+          <label>Harga Jual (Rp)</label>
+          <input type="number" id="f-selling-price" min="0" step="1000" placeholder="isi jika sudah/akan terjual">
+        </div>
+        <div class="form-field">
+          <label>Tanggal Beli</label>
+          <input type="date" id="f-purchase-date" required>
+        </div>
+        <div class="form-field">
+          <label>Tanggal Terjual</label>
+          <input type="date" id="f-sold-date">
+        </div>
+        <div class="form-field full">
+          <label>Catatan</label>
+          <textarea id="f-notes" placeholder="kondisi barang, kelengkapan, dll."></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-modal">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== MODAL: PERBAIKAN ===== -->
+<div class="modal-overlay hidden" id="repair-modal">
+  <div class="modal">
+    <h2 id="repair-modal-title">Perbaikan</h2>
+    <div class="price-row" style="font-size:13.5px;margin-bottom:10px;">
+      <span>Total biaya perbaikan</span>
+      <b class="tabular" id="repair-total" style="color:var(--amber);">Rp 0</b>
+    </div>
+    <div class="repair-list" id="repair-list"></div>
+    <form id="repair-form">
+      <div class="repair-add-row">
+        <input type="text" id="r-desc" placeholder="Deskripsi (cth. Ganti LCD)" required>
+        <input type="number" id="r-cost" placeholder="Biaya" min="0" step="1000" required style="max-width:120px;">
+        <input type="date" id="r-date" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btn-close-repair">Selesai</button>
+        <button type="submit" class="btn btn-primary">+ Tambah Biaya</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>
